@@ -1,0 +1,37 @@
+node_modules/
+dist/
+coverage/
+.gates/
+.vercel/
+.env
+.env.*
+!.env.example
+data/
+*.log
+ui/node_modules/
+ui/dist/
+ui/coverage/
+ui/playwright-report/
+ui/test-results/
+docker-compose.override.yml
+
+# Local database dumps from the backup drill
+/backups/
+
+# The IP estate (AGENTS section 2, owner 2026-12-26): the nested private repo
+# https://github.com/stayboy/MemberRegistrations-ip is checked out into these
+# paths; the files below stay on disk but leave the public repo's index.
+/documents/
+/.opencode/
+/mockups/
+/tests/meta/
+/.githooks/
+/AGENTS.md
+/.github/merge-policy.md
+/.github/workflows/estate.yml
+/scripts/check-round.mjs
+/scripts/verify-skill.mjs
+/scripts/licences.mjs
+/scripts/round/
+/scripts/mock/
+/scripts/drill/

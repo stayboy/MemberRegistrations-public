@@ -1,0 +1,302 @@
+import { makeStyles, shorthands, tokens } from '@fluentui/react-components';
+
+/** Shared styling for the church offerings landing and its page-local parts. */
+export const useOfferingsStyles = makeStyles({
+  page: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    width: '100%',
+  },
+  headerActions: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: tokens.spacingHorizontalS,
+    flexWrap: 'wrap',
+  },
+  quickRanges: {
+    display: 'flex',
+    gap: tokens.spacingHorizontalXXS,
+    padding: '2px',
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground3,
+  },
+  quickRange: {
+    minWidth: 'auto',
+  },
+  kpis: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    gap: tokens.spacingHorizontalM,
+    '@media (max-width: 1180px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    },
+    '@media (max-width: 900px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+  kpi: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS,
+    minHeight: '100px',
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`,
+  },
+  kpiLabel: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase100,
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+  },
+  kpiInline: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    flexWrap: 'wrap',
+  },
+  kpiValue: {
+    fontSize: tokens.fontSizeHero700,
+    lineHeight: tokens.lineHeightHero700,
+    fontWeight: tokens.fontWeightSemibold,
+    fontVariantNumeric: 'tabular-nums',
+    whiteSpace: 'nowrap',
+  },
+  kpiValueNegative: {
+    color: tokens.colorPaletteRedForeground1,
+  },
+  kpiCaption: {
+    marginTop: 'auto',
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
+  },
+  varianceBar: {
+    position: 'relative',
+    height: '10px',
+    marginTop: '2px',
+    marginBottom: '2px',
+  },
+  varianceTrack: {
+    position: 'absolute',
+    top: '4px',
+    bottom: '4px',
+    left: 0,
+    right: 0,
+    borderRadius: '999px',
+    backgroundColor: tokens.colorNeutralBackground3,
+  },
+  varianceZero: {
+    position: 'absolute',
+    top: '1px',
+    bottom: '1px',
+    left: '50%',
+    width: '1px',
+    backgroundColor: tokens.colorNeutralForeground3,
+  },
+  varianceUnder: {
+    position: 'absolute',
+    top: '4px',
+    bottom: '4px',
+    right: '50%',
+    borderRadius: '999px 0 0 999px',
+    backgroundColor: tokens.colorPaletteRedBackground3,
+  },
+  varianceOver: {
+    position: 'absolute',
+    top: '4px',
+    bottom: '4px',
+    left: '50%',
+    borderRadius: '0 999px 999px 0',
+    backgroundColor: tokens.colorPaletteGreenBackground3,
+  },
+  link: {
+    color: tokens.colorBrandForeground1,
+    textDecoration: 'underline',
+    whiteSpace: 'nowrap',
+    ':hover': { color: tokens.colorBrandForeground2Hover },
+  },
+  panel: {
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    overflow: 'hidden',
+  },
+  panelHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalM,
+    flexWrap: 'wrap',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    ...shorthands.borderBottom('1px', 'solid', tokens.colorNeutralStroke2),
+  },
+  panelTitle: {
+    margin: 0,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  breakdownHeader: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalM,
+    flexWrap: 'wrap',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    ...shorthands.borderBottom('1px', 'solid', tokens.colorNeutralStroke2),
+  },
+  tabList: {
+    overflowX: 'auto',
+  },
+  tableWrap: {
+    overflowX: 'auto',
+  },
+  table: {
+    minWidth: '640px',
+  },
+  worklistTable: {
+    minWidth: '720px',
+  },
+  worklistScroll: {
+    maxHeight: '320px',
+    overflowY: 'auto',
+  },
+  share: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    minWidth: '120px',
+  },
+  shareTrack: {
+    flex: 1,
+    height: '6px',
+    borderRadius: '999px',
+    backgroundColor: tokens.colorNeutralBackground3,
+    overflow: 'hidden',
+  },
+  shareFill: {
+    display: 'block',
+    height: '100%',
+    borderRadius: '999px',
+    backgroundColor: tokens.colorBrandBackground,
+  },
+  sharePct: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  countedDivider: {
+    borderLeft: `1px solid ${tokens.colorNeutralStroke2}`,
+  },
+  state: {
+    display: 'flex',
+    justifyContent: 'center',
+    padding: tokens.spacingVerticalXXL,
+    ...shorthands.border('1px', 'dashed', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  empty: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    padding: tokens.spacingVerticalXXL,
+    textAlign: 'center',
+  },
+  emptyTitle: {
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  muted: {
+    color: tokens.colorNeutralForeground3,
+  },
+  footer: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalM,
+    flexWrap: 'wrap',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    ...shorthands.borderTop('1px', 'solid', tokens.colorNeutralStroke2),
+  },
+  identity: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS,
+    minWidth: '140px',
+  },
+  expander: {
+    minWidth: 'auto',
+    marginRight: tokens.spacingHorizontalXS,
+  },
+  detailRow: {
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  detailGrid: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: tokens.spacingHorizontalL,
+    flexWrap: 'wrap',
+  },
+  detailField: {
+    minWidth: '200px',
+  },
+  ussdStripBody: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+  },
+  ussdScroll: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    flex: 1,
+    minWidth: 0,
+    overflowX: 'auto',
+  },
+  ussdEyebrow: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase100,
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    whiteSpace: 'nowrap',
+  },
+  ussdCode: {
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightSemibold,
+    whiteSpace: 'nowrap',
+  },
+  ussdMenu: {
+    whiteSpace: 'nowrap',
+  },
+  ussdCaption: {
+    flexShrink: 0,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    whiteSpace: 'nowrap',
+  },
+  skeletonGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    gap: tokens.spacingHorizontalM,
+    '@media (max-width: 1180px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    },
+    '@media (max-width: 900px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+  skeletonTile: {
+    minHeight: '100px',
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`,
+  },
+  skeletonStack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingVerticalL,
+  },
+});
