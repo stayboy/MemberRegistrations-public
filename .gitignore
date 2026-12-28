@@ -26,7 +26,6 @@ docker-compose.override.yml
 /mockups/
 /tests/meta/
 /.githooks/
-/AGENTS.md
 /.github/merge-policy.md
 /.github/workflows/estate.yml
 /scripts/check-round.mjs
@@ -35,3 +34,4 @@ docker-compose.override.yml
 /scripts/round/
 /scripts/mock/
 /scripts/drill/
+/scripts/git/
