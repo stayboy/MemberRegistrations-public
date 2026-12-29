@@ -50,9 +50,9 @@ export default defineConfig(({ mode }) => {
   const gatewayUrl = resolveGatewayOrigin(env.VITE_GATEWAY_URL, mode);
 
   return {
-    // GitHub Pages serves the project under /MemberRegistrations/. Dev keeps the
+    // GitHub Pages serves the project under /MemberRegistrations-public/. Dev keeps the
     // root path so the gateway's localhost magic-link URL (/#/connect) works.
-    base: mode === 'production' ? '/MemberRegistrations/' : '/',
+    base: mode === 'production' ? '/MemberRegistrations-public/' : '/',
     plugins: [react(), contentSecurityPolicy(gatewayUrl)],
     server: {
       port: 5173,
