@@ -19,7 +19,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173/MemberRegistrations/',
+    baseURL: 'http://localhost:4173/MemberRegistrations-public/',
     locale: 'en-US',
     timezoneId: 'UTC',
     reducedMotion: 'reduce',
@@ -42,7 +42,7 @@ export default defineConfig({
     // Same baked origin as the assertion suite, so a capture and an assertion
     // see identical bundles.
     env: { VITE_GATEWAY_URL: 'https://member-registrations-mind-logs.vercel.app' },
-    url: 'http://localhost:4173/MemberRegistrations/',
+    url: 'http://localhost:4173/MemberRegistrations-public/',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

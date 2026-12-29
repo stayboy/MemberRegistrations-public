@@ -16,7 +16,7 @@ const requiredHooks = ['pre-commit', 'pre-push'];
 const missing = requiredHooks.filter((name) => !existsSync(join(hooksDir, name)));
 if (missing.length > 0) {
   console.error(
-    'estate not provisioned - run round preflight (node scripts/round/git-preflight.mjs --provision)',
+    'estate not provisioned - bootstrap per AGENTS.md (clone the estate into .gates/estate-cache, then node .gates/estate-cache/scripts/round/git-preflight.mjs --provision)',
   );
   process.exit(1);
 }

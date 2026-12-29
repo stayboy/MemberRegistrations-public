@@ -3,7 +3,7 @@ import { defineConfig } from 'playwright/test';
 
 /**
  * The production build is the thing under test: `vite preview` serves `dist`
- * under the GitHub Pages base (`/MemberRegistrations/`). The webServer command is
+ * under the GitHub Pages base (`/MemberRegistrations-public/`). The webServer command is
  * written from the repository root, so `cwd` moves up from this `ui/` config
  * directory; that keeps `npm --prefix ui …` pointing at the workspace rather than
  * at `ui/ui`.
@@ -20,7 +20,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173/MemberRegistrations/',
+    baseURL: 'http://localhost:4173/MemberRegistrations-public/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     // Calendar dates are rendered with `Intl`; pin the locale and zone so the
@@ -44,7 +44,7 @@ export default defineConfig({
     // The origin is baked into the production build (FR-13), so the harness must
     // supply the same value the Pages deploy uses; the stubs intercept it.
     env: { VITE_GATEWAY_URL: 'https://member-registrations-mind-logs.vercel.app' },
-    url: 'http://localhost:4173/MemberRegistrations/',
+    url: 'http://localhost:4173/MemberRegistrations-public/',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

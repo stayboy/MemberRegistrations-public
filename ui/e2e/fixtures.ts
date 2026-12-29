@@ -116,7 +116,7 @@ export async function storedValues(page: Page): Promise<{ session: string; local
   });
 }
 
-/** Opens a hash route under the preview base (`./` keeps `/MemberRegistrations/`). */
+/** Opens a hash route under the preview base (`./` keeps `/MemberRegistrations-public/`). */
 export async function open(page: Page, route: `/${string}`): Promise<void> {
   await page.goto(`./#${route}`);
 }

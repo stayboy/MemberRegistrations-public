@@ -4,7 +4,7 @@ Member registration lookup and CRUD for the church register, with attendance der
 series and imported attendance registries. Built with **Express 5**, **TypeScript**, and **Node.js
 24**, persisted in **Postgres (Neon)**, and deployed as a single Vercel Function.
 
-- Spec: [`documents/specs/member-registrations-api.md`](documents/specs/member-registrations-api.md)
+- Spec: [`documents/specs/member-registrations-api.md`](https://github.com/stayboy/MemberRegistrations-ip/blob/main/documents/specs/member-registrations-api.md) (private estate - access required)
 - Contract: `GET /openapi.json` (OpenAPI 3.1, generated from the Zod schemas)
 - Tests: 64 Vitest + Supertest cases — domain rules, full HTTP surface, real Postgres via PGlite
 
@@ -83,8 +83,9 @@ another Postgres, override `DATABASE_URL` for `app` and `migrate` there. Docker 
 re-verify with `docker compose build && docker compose up -d`, then `curl -s
 http://localhost:3000/health`.
 
-The full walkthrough — seeding an officer, reading the magic link from the log, the CORS checks and
-troubleshooting — is [`documents/runbooks/local-docker.md`](documents/runbooks/local-docker.md).
+The full walkthrough - seeding an officer, reading the magic link from the log, the CORS checks and
+troubleshooting - is [`documents/runbooks/local-docker.md`](https://github.com/stayboy/MemberRegistrations-ip/blob/main/documents/runbooks/local-docker.md)
+(private estate - access required).
 
 ## API
 
@@ -357,18 +358,19 @@ Design rules:
   and a purge that nulls PII while keeping the member number reserved forever.
 - **Shepherding history is append-only.** Calls are never updated or deleted; a reassignment needs
   the current assignment id plus a reason, and only purge may erase pastoral history.
-- **The repo rules live in [`AGENTS.md`](AGENTS.md).** Spec first, grill and get explicit sign-off,
+- **The repo rules live in [`AGENTS.md`](AGENTS.md)** - the bootstrap pointer to the private estate agreement. Spec first, grill and get explicit sign-off,
   UTC dates, append-only history, and the verification commands.
 
 ## Live deployment
 
 - **API:** <https://member-registrations-mind-logs.vercel.app>
 - **Project:** `mind-logs/member-registrations` — Node 24, functions in `fra1`
-- **Git:** `stayboy/MemberRegistrations`; pushes to `main` deploy production, PRs deploy previews
+- **Git:** `stayboy/MemberRegistrations-public`; pushes to `main` deploy production, PRs deploy previews
 - **Protection:** Vercel Authentication is **preview-only**; production is public and uses the API
   bearer token
 - **Operations:** migrations, token rotation and troubleshooting:
-  [`documents/runbooks/vercel-deploy.md`](documents/runbooks/vercel-deploy.md)
+  [`documents/runbooks/vercel-deploy.md`](https://github.com/stayboy/MemberRegistrations-ip/blob/main/documents/runbooks/vercel-deploy.md)
+  (private estate - access required)
 
 ## Deploying to Vercel
 

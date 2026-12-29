@@ -1427,6 +1427,8 @@ describe('verified anonymous access controls', () => {
   }, 40_000);
 
   it('voids without a reason and surfaces issue and void refusals in their dialogs', async () => {
+    const FUTURE_1 = shiftUtcDate(TODAY, 1)!;
+    state.parent = parent({ occurrences: [occurrence('occ-today', FUTURE_1)] });
     state.accessCodes = [accessCode({ id: 'code-active' })];
     state.issueError = new ApiError(409, 'The event is not active', {
       code: 'event_not_active',
@@ -1436,7 +1438,7 @@ describe('verified anonymous access controls', () => {
     });
     const user = userEvent.setup();
     renderDetail();
-    await user.click(await screen.findByRole('tab', { name: /^Media/ }));
+    await openActions(user, FUTURE_1, 'Media');
     const panel = await screen.findByRole('region', { name: 'Event access code' });
     await user.click(await within(panel).findByRole('button', { name: 'Issue code' }));
     const issueDialog = await findDialogNamed('Issue event access code');

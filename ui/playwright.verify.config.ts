@@ -30,7 +30,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173/MemberRegistrations/',
+    baseURL: 'http://localhost:4173/MemberRegistrations-public/',
     locale: 'en-US',
     timezoneId: 'UTC',
     reducedMotion: 'reduce',
@@ -51,7 +51,7 @@ export default defineConfig({
     command: 'npm --prefix ui run build && npm --prefix ui run preview -- --port 4173 --strictPort',
     cwd: repoRoot,
     env: { VITE_GATEWAY_URL: 'https://member-registrations-mind-logs.vercel.app' },
-    url: 'http://localhost:4173/MemberRegistrations/',
+    url: 'http://localhost:4173/MemberRegistrations-public/',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

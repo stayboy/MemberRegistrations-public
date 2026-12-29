@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "estate": {
+    "repository": "stayboy/MemberRegistrations-ip",
+    "commit": "031b322e8c4288a2605b3aa910ae0eab4f9c7766"
+  },
+  "algorithm": "sha256",
+  "files": {
+    ".githooks/pre-commit": "0607e76fd47fe04e40df94d2c02fd0d6fe0ec1bda2da106aef73622383552f2a",
+    ".githooks/pre-push": "942b57e02fcd1e96f749519307b16a78a132f4af8723fabb0e58d7bb9cf9f1eb",
+    ".github/merge-policy.md": "b09cd7d0ab4f196fb8dbfd216e6110b7ff50a5e6a8c71ff98839301836d78052",
+    "AGENTS.md": "17f303076624ffcde220448c61c62f73990e125dba6c6e3cfa3429b67ebc22c7",
+    "documents/agents/protected-doc-reviews.json": "bacedc254db26d110e61537c5190c8720bb5a942415a9daccd1cde0d7b17093c",
+    "documents/agents/seats.json": "6d81da8c8cccfa9d02422dc9d5cc60fc31862f72fa9fc02693bf00fc027d840e",
+    "tests/meta/branch-port.test.ts": "e292913df80a27d1f0f7f77364889a20ea91336aacc47451699ba62f19210803",
+    "tests/meta/check-round.test.ts": "38a07a1cf3cdd4903aca19465c6e2ec1738a4ba9c1f316bd7c833e3f94d5f44c",
+    "tests/meta/ci-workflow-gating.test.ts": "2f6256a458fbeca4f0d4ad5d29c54bda44a3d651e03efc5d04037861b19ab551",
+    "tests/meta/estate-manifest.test.ts": "9082d4179a5eca45f9aeac5dd6da3265b5693df41a6f93c9d969b153afbf6ab0",
+    "tests/meta/estate-metadata-guard.test.ts": "8ca3148e682bf0df7525c1c6c6352acf0f46e1ecc19a20724c720c99c2bc511c",
+    "tests/meta/estate-sync-partition.test.ts": "04bc26f2a9f65515961ffadcc5d2ec03073fc9cd1736a7767432e34316fce638",
+    "tests/meta/events-implementation.test.ts": "b0b3b148e91b9b44fb6087fd39422d6c01bc97bc1aa7e8f7f56593b84dc84ecd",
+    "tests/meta/gate-pooled-lane.test.ts": "b26408f96d00db1cc257cb5f85eef0a0d437428573235dfdfd86ecd63cef3fe8",
+    "tests/meta/git-executor.test.ts": "8f87a6bcff2f8d89156826fb6ecac18b905a1fe48f4d068ebeb58feeca2f5607",
+    "tests/meta/git-verb.test.ts": "38422ae605d1b021a79fda90cd87ced8cf6efdc9dc97fb7f5d56f44fe9b28ae6",
+    "tests/meta/guards-hooks-completion.test.ts": "2f7f7698ad35a004a73c5aadd17ae832a6b7978a9aa80431103d0821ac19c7b8",
+    "tests/meta/ignore-estate-agreement.test.ts": "32a1305479cefb2b92a21d62aee82a70d81a9d8441c71a35a40c9b511be5f13f",
+    "tests/meta/licences.test.ts": "5e166c7368e6df97ba3b558a3bf98336aedb0edba5c6f6f8d173d69f430964f7",
+    "tests/meta/mock-claims.test.ts": "676579535ac6f0dbc1b8884e99c3107759a59605004731f7af9791f0ac80ef5a",
+    "tests/meta/mock-record.test.ts": "ef430db18baf2e59e3ce580ba01134f9952be1d0294203a00c9449ecc81b5865",
+    "tests/meta/mock-shell-check.test.ts": "a7c4fffd5d490404af99a30c524281ac0c1129975866b8866051bcffd23f9ee8",
+    "tests/meta/overlay-agents-guard.test.ts": "bbcb3446a6000d2cb15d9feff0488632975976c55671dc77a0792c3cb8fcd32e",
+    "tests/meta/parity-claim.test.ts": "2dfc9cd0beeeb52575b2e49784ee8d80b8fa8cc9e4bf833e77c6781b60b07f5b",
+    "tests/meta/parity-sheet.test.ts": "21453ee2171adbbaf4b9d17bf2d5805e79648b98ee8b84bb0de86d21fc95d3bb",
+    "tests/meta/protected-doc-review.test.ts": "3f073232f977beadb72c3e31424f5112cf3da3afb0f4793677e51246a8d7f97e",
+    "tests/meta/retired-origin-guard.test.ts": "3f468cb2f5982a76b8c3ab79ff54fc2e8a8adc08f4c752fb7847e966261363c8",
+    "tests/meta/review-probe.test.ts": "2a796d36464f3cf47925b787bc64e8b09dff4847195f638761d88bfb15d4630a",
+    "tests/meta/seat-model.test.ts": "efcda9157c7e150ede8168e328a9e89132a71cd8895b9fdcffa14dcad54fe526",
+    "tests/meta/seat-rule-agreement.test.ts": "e8ecafa21fcfb74284022a3b610099ff35b337f48b1d43d627c39319d3ee8d71",
+    "tests/meta/sign-unattended.test.ts": "e5b7ea61c52b76cc5175323d811e1dc8a634312bbc160fe862b5d93869ab0530"
+  }
+}

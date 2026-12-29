@@ -19,7 +19,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4174/MemberRegistrations/',
+    baseURL: 'http://localhost:4174/MemberRegistrations-public/',
     locale: 'en-US',
     timezoneId: 'UTC',
     reducedMotion: 'reduce',
@@ -43,7 +43,7 @@ export default defineConfig({
       VITE_GATEWAY_URL: 'https://member-registrations-mind-logs.vercel.app',
       VITE_ASSISTANT: 'true',
     },
-    url: 'http://localhost:4174/MemberRegistrations/',
+    url: 'http://localhost:4174/MemberRegistrations-public/',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
