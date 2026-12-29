@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "estate": {
     "repository": "stayboy/MemberRegistrations-ip",
-    "commit": "031b322e8c4288a2605b3aa910ae0eab4f9c7766"
+    "commit": "b5ef35fc0e707cea6b73ce3f60a16903d6368433"
   },
   "algorithm": "sha256",
   "files": {
@@ -23,7 +23,7 @@
     "tests/meta/git-executor.test.ts": "8f87a6bcff2f8d89156826fb6ecac18b905a1fe48f4d068ebeb58feeca2f5607",
     "tests/meta/git-verb.test.ts": "38422ae605d1b021a79fda90cd87ced8cf6efdc9dc97fb7f5d56f44fe9b28ae6",
     "tests/meta/guards-hooks-completion.test.ts": "2f7f7698ad35a004a73c5aadd17ae832a6b7978a9aa80431103d0821ac19c7b8",
-    "tests/meta/ignore-estate-agreement.test.ts": "32a1305479cefb2b92a21d62aee82a70d81a9d8441c71a35a40c9b511be5f13f",
+    "tests/meta/ignore-estate-agreement.test.ts": "51a7b62892c730c2def085e20548a6d7e74ac26d27c20762376cd989a3440c00",
     "tests/meta/licences.test.ts": "5e166c7368e6df97ba3b558a3bf98336aedb0edba5c6f6f8d173d69f430964f7",
     "tests/meta/mock-claims.test.ts": "676579535ac6f0dbc1b8884e99c3107759a59605004731f7af9791f0ac80ef5a",
     "tests/meta/mock-record.test.ts": "ef430db18baf2e59e3ce580ba01134f9952be1d0294203a00c9449ecc81b5865",
