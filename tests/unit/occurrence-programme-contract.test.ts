@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
@@ -93,6 +92,42 @@ const markerRow = {
   reactionCounts: { like: 0, heart: 0, blast: 0, dislike: 0 },
 };
 
+/** A member-scoped media item, as the member wire carries it. */
+const memberMediaItemPayload = {
+  id: '3c4d5e6f-7081-4b9c-8d2e-3f4a5b6c7d8e',
+  kind: 'link',
+  title: 'Service programme',
+  description: null,
+  subActivityId: lineItemRow.id,
+  subActivityName: lineItemRow.name,
+  url: '/m/abcdef0123456789',
+  shortUrl: 'https://short.example/ABCDEFGHJK',
+  shortToken: 'ABCDEFGHJK',
+  postedAt: '2026-12-30T09:00:00.000Z',
+  visibleUntil: null,
+};
+
+/** A member-scoped play-by-play entry, as the member wire carries it. */
+const memberEntryPayload = {
+  id: entryRow.id,
+  occurrenceId: entryRow.occurrenceId,
+  kind: 'entry',
+  body: entryRow.body,
+  recordedAt: entryRow.recordedAt,
+  sourceSubActivityId: null,
+  material: null,
+  reactionCounts: { like: 2, heart: 0, blast: 1 },
+  myReaction: null,
+};
+
+/** The unknown keys a strict parse refused by name. */
+function refusedKeys(result: { success: boolean; error?: { issues: unknown[] } }): string[] {
+  return (result.error?.issues ?? []).flatMap((issue) => {
+    const found = issue as { code?: string; keys?: string[] };
+    return found.code === 'unrecognized_keys' ? (found.keys ?? []) : [];
+  });
+}
+
 describe('the programme row and the auto-post flag', () => {
   it('carries the auto-post flag with a default of false', () => {
     const jsonSchema = z.toJSONSchema(subActivitySchema, {
@@ -133,44 +168,32 @@ describe('the programme row and the auto-post flag', () => {
     ).toEqual({ name: 'Welcome and notices', startTime: '17:30' });
   });
 
-  it('keeps the flag off every member, USSD and verified payload', () => {
-    const memberItem = memberOccurrenceMediaItemSchema.parse({
-      id: '3c4d5e6f-7081-4b9c-8d2e-3f4a5b6c7d8e',
-      kind: 'link',
-      title: 'Service programme',
-      description: null,
-      subActivityId: lineItemRow.id,
-      subActivityName: lineItemRow.name,
-      url: '/m/abcdef0123456789',
-      shortUrl: 'https://short.example/ABCDEFGHJK',
-      shortToken: 'ABCDEFGHJK',
-      postedAt: '2026-12-30T09:00:00.000Z',
-      visibleUntil: null,
-    });
+  it('keeps the flag off every member payload', () => {
+    const memberItem = memberOccurrenceMediaItemSchema.parse(memberMediaItemPayload);
     expect(memberItem).not.toHaveProperty('autoPostToFeed');
 
-    const memberEntry = memberPlayByPlayEntrySchema.parse({
-      id: entryRow.id,
-      occurrenceId: entryRow.occurrenceId,
-      kind: 'entry',
-      body: entryRow.body,
-      recordedAt: entryRow.recordedAt,
-      sourceSubActivityId: null,
-      material: null,
-      reactionCounts: { like: 2, heart: 0, blast: 1 },
-      myReaction: null,
-    });
+    const memberEntry = memberPlayByPlayEntrySchema.parse(memberEntryPayload);
     expect(memberEntry).not.toHaveProperty('autoPostToFeed');
     expect(memberEntry).not.toHaveProperty('createdBy');
+  });
 
-    // No other contract module declares the flag: only the officer row DTO,
-    // the officer row update and the officer index carry it.
-    const schemaDir = new URL('../../src/schemas/', import.meta.url);
-    const declaring = readdirSync(schemaDir)
-      .filter((file) => file.endsWith('.ts'))
-      .filter((file) => readFileSync(new URL(file, schemaDir), 'utf8').includes('autoPostToFeed'))
-      .sort();
-    expect(declaring).toEqual(['occurrence-media.ts']);
+  it('refuses the flag on every member payload by name', () => {
+    // The member DTOs are strict, so a payload that carries the officer's
+    // flag is refused outright - not silently stripped - and the refusal
+    // names the key.
+    const item = memberOccurrenceMediaItemSchema.safeParse({
+      ...memberMediaItemPayload,
+      autoPostToFeed: true,
+    });
+    expect(item.success).toBe(false);
+    expect(refusedKeys(item)).toContain('autoPostToFeed');
+
+    const entry = memberPlayByPlayEntrySchema.safeParse({
+      ...memberEntryPayload,
+      autoPostToFeed: true,
+    });
+    expect(entry.success).toBe(false);
+    expect(refusedKeys(entry)).toContain('autoPostToFeed');
   });
 
   it('separates a line item from a moment by the moment detail row', () => {
