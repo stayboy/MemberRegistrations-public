@@ -24344,6 +24344,54 @@
                 "type": "null"
               }
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["sermon", "funeral", "child_christening", "other"]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "momentDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["name", "startTime"],
@@ -24371,6 +24419,58 @@
                 "type": "null"
               }
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["sermon", "funeral", "child_christening", "other"]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "momentDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPostToFeed": {
+            "description": "Whether the server posts a happened marker for this row at its set time; default false.",
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -24430,6 +24530,66 @@
           },
           "cancelReason": {
             "type": ["string", "null"]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["sermon", "funeral", "child_christening", "other"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "momentDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPostToFeed": {
+            "description": "Whether the server posts a happened marker for this row at its set time; default false.",
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
@@ -24500,6 +24660,66 @@
                 },
                 "cancelReason": {
                   "type": ["string", "null"]
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["sermon", "funeral", "child_christening", "other"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summary": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 280
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "speaker": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "series": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "momentDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "autoPostToFeed": {
+                  "description": "Whether the server posts a happened marker for this row at its set time; default false.",
+                  "default": false,
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -24523,6 +24743,933 @@
           }
         },
         "required": ["items"],
+        "additionalProperties": false
+      },
+      "SubActivityIndexItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["scheduled", "cancelled"]
+          },
+          "venue": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": ["string", "null"]
+          },
+          "cancelledBy": {
+            "type": ["string", "null"]
+          },
+          "cancelReason": {
+            "type": ["string", "null"]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["sermon", "funeral", "child_christening", "other"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 280
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "momentDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autoPostToFeed": {
+            "default": false,
+            "description": "Whether the server posts a happened marker for this row at its set time; default false.",
+            "type": "boolean"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "occurrenceDate": {
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["Upcoming", "Now", "Ended"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playByPlayEntryCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "latestPlayByPlayEntry": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "recordedAt": {
+                    "type": "string"
+                  },
+                  "snippet": {
+                    "type": "string"
+                  }
+                },
+                "required": ["recordedAt", "snippet"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "occurrenceId",
+          "name",
+          "startTime",
+          "endTime",
+          "status",
+          "venue",
+          "createdBy",
+          "createdAt",
+          "updatedBy",
+          "updatedAt",
+          "cancelledAt",
+          "cancelledBy",
+          "cancelReason",
+          "autoPostToFeed",
+          "eventId",
+          "eventName",
+          "occurrenceDate",
+          "state",
+          "playByPlayEntryCount",
+          "latestPlayByPlayEntry"
+        ],
+        "additionalProperties": false
+      },
+      "SubActivityIndexList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "occurrenceId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startTime": {
+                  "type": "string"
+                },
+                "endTime": {
+                  "type": ["string", "null"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["scheduled", "cancelled"]
+                },
+                "venue": {
+                  "type": "string"
+                },
+                "createdBy": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "updatedBy": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string"
+                },
+                "cancelledAt": {
+                  "type": ["string", "null"]
+                },
+                "cancelledBy": {
+                  "type": ["string", "null"]
+                },
+                "cancelReason": {
+                  "type": ["string", "null"]
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["sermon", "funeral", "child_christening", "other"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summary": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 280
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "speaker": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "series": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "momentDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "autoPostToFeed": {
+                  "default": false,
+                  "description": "Whether the server posts a happened marker for this row at its set time; default false.",
+                  "type": "boolean"
+                },
+                "eventId": {
+                  "type": "string"
+                },
+                "eventName": {
+                  "type": "string"
+                },
+                "occurrenceDate": {
+                  "type": "string"
+                },
+                "state": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["Upcoming", "Now", "Ended"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "playByPlayEntryCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "latestPlayByPlayEntry": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "recordedAt": {
+                          "type": "string"
+                        },
+                        "snippet": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["recordedAt", "snippet"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "occurrenceId",
+                "name",
+                "startTime",
+                "endTime",
+                "status",
+                "venue",
+                "createdBy",
+                "createdAt",
+                "updatedBy",
+                "updatedAt",
+                "cancelledAt",
+                "cancelledBy",
+                "cancelReason",
+                "autoPostToFeed",
+                "eventId",
+                "eventName",
+                "occurrenceDate",
+                "state",
+                "playByPlayEntryCount",
+                "latestPlayByPlayEntry"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "PlayByPlayEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["entry", "marker"]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "recordedAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "sourceSubActivityId": {
+            "type": ["string", "null"]
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["link", "pdf"]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "shortUrl": {
+                    "type": "string"
+                  },
+                  "live": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["id", "kind", "title", "shortUrl", "live"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactionCounts": {
+            "type": "object",
+            "properties": {
+              "like": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "heart": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "blast": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "dislike": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["like", "heart", "blast", "dislike"],
+            "additionalProperties": false
+          },
+          "withdrawnAt": {
+            "type": ["string", "null"]
+          },
+          "withdrawnBy": {
+            "type": ["string", "null"]
+          },
+          "withdrawReason": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "occurrenceId",
+          "kind",
+          "body",
+          "recordedAt",
+          "createdBy",
+          "sourceSubActivityId",
+          "material",
+          "reactionCounts",
+          "withdrawnAt",
+          "withdrawnBy",
+          "withdrawReason"
+        ],
+        "additionalProperties": false
+      },
+      "PlayByPlayMarker": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "const": "marker"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "recordedAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "sourceSubActivityId": {
+            "type": "string"
+          },
+          "material": {
+            "type": "null"
+          },
+          "reactionCounts": {
+            "type": "object",
+            "properties": {
+              "like": {
+                "type": "number",
+                "const": 0
+              },
+              "heart": {
+                "type": "number",
+                "const": 0
+              },
+              "blast": {
+                "type": "number",
+                "const": 0
+              },
+              "dislike": {
+                "type": "number",
+                "const": 0
+              }
+            },
+            "required": ["like", "heart", "blast", "dislike"],
+            "additionalProperties": false
+          },
+          "withdrawnAt": {
+            "type": ["string", "null"]
+          },
+          "withdrawnBy": {
+            "type": ["string", "null"]
+          },
+          "withdrawReason": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "occurrenceId",
+          "kind",
+          "body",
+          "recordedAt",
+          "createdBy",
+          "sourceSubActivityId",
+          "material",
+          "reactionCounts",
+          "withdrawnAt",
+          "withdrawnBy",
+          "withdrawReason"
+        ],
+        "additionalProperties": false
+      },
+      "PlayByPlayEntryList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "occurrenceId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["entry", "marker"]
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                },
+                "recordedAt": {
+                  "type": "string"
+                },
+                "createdBy": {
+                  "type": "string"
+                },
+                "sourceSubActivityId": {
+                  "type": ["string", "null"]
+                },
+                "material": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["link", "pdf"]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "shortUrl": {
+                          "type": "string"
+                        },
+                        "live": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["id", "kind", "title", "shortUrl", "live"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reactionCounts": {
+                  "type": "object",
+                  "properties": {
+                    "like": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "heart": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "blast": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "dislike": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["like", "heart", "blast", "dislike"],
+                  "additionalProperties": false
+                },
+                "withdrawnAt": {
+                  "type": ["string", "null"]
+                },
+                "withdrawnBy": {
+                  "type": ["string", "null"]
+                },
+                "withdrawReason": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": [
+                "id",
+                "occurrenceId",
+                "kind",
+                "body",
+                "recordedAt",
+                "createdBy",
+                "sourceSubActivityId",
+                "material",
+                "reactionCounts",
+                "withdrawnAt",
+                "withdrawnBy",
+                "withdrawReason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "PlayByPlayEntryCreate": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["body"],
+        "additionalProperties": false
+      },
+      "PlayByPlayEntryWithdraw": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "MemberPlayByPlayEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["entry", "marker"]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "recordedAt": {
+            "type": "string"
+          },
+          "sourceSubActivityId": {
+            "type": ["string", "null"]
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["link", "pdf"]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "shortUrl": {
+                    "type": "string"
+                  },
+                  "live": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["id", "kind", "title", "shortUrl", "live"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactionCounts": {
+            "type": "object",
+            "properties": {
+              "like": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "heart": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "blast": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["like", "heart", "blast"],
+            "additionalProperties": false
+          },
+          "myReaction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["like", "heart", "blast", "dislike"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "occurrenceId",
+          "kind",
+          "body",
+          "recordedAt",
+          "sourceSubActivityId",
+          "material",
+          "reactionCounts",
+          "myReaction"
+        ],
+        "additionalProperties": false
+      },
+      "MemberPlayByPlayFeed": {
+        "type": "object",
+        "properties": {
+          "memberNo": {
+            "type": "string"
+          },
+          "occurrenceId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "eventName": {
+            "type": "string"
+          },
+          "occurrenceDate": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "occurrenceId": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["entry", "marker"]
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                },
+                "recordedAt": {
+                  "type": "string"
+                },
+                "sourceSubActivityId": {
+                  "type": ["string", "null"]
+                },
+                "material": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["link", "pdf"]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "shortUrl": {
+                          "type": "string"
+                        },
+                        "live": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["id", "kind", "title", "shortUrl", "live"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reactionCounts": {
+                  "type": "object",
+                  "properties": {
+                    "like": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "heart": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "blast": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["like", "heart", "blast"],
+                  "additionalProperties": false
+                },
+                "myReaction": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["like", "heart", "blast", "dislike"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "occurrenceId",
+                "kind",
+                "body",
+                "recordedAt",
+                "sourceSubActivityId",
+                "material",
+                "reactionCounts",
+                "myReaction"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["memberNo", "occurrenceId", "eventId", "eventName", "occurrenceDate", "items"],
         "additionalProperties": false
       },
       "OccurrenceMediaCreate": {
@@ -46240,6 +47387,437 @@
           },
           "409": {
             "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "occurrenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read an occurrence's service play-by-play feed",
+        "description": "The occurrence's own feed, newest first (`recorded_at desc, id desc`), cursor-paged. Each entry carries the plain-text body (1-280 characters), the server `recordedAt` instant, the author (`createdBy` - the reserved `system` sentinel for an auto-posted happened marker, an officer id otherwise), the marker/source link to the programme row it records (`null` on a free-text entry), the inline material card and the reaction counts; the officer read adds the `dislike` total, which the member and verified reads never carry. Entries are immutable - withdrawal hides an entry and keeps the row for audit. Read-only, and the feed hidden, on a cancelled occurrence or an archived event. The feed is pull-only: posting creates no notification, no inbox row and no trigger. `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The feed entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayByPlayEntryList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Post an entry to an occurrence service play-by-play feed",
+        "description": "Publishes the entry immediately (no draft state) with the acting officer as its author, the server instant as `recordedAt` and the trimmed plain-text body (1-280 characters; no title, no markup, no embedded links). At most one inline material item may be attached; it keeps its own draft -> Post lifecycle, so it appears in the entry only once it is posted and live. Allowed from the occurrence's start instant onward on an active, non-cancelled occurrence; before it the composer is held, and a cancelled occurrence or an archived event is read-only. The entry is immutable and pull-only: no notification, no inbox row and no trigger. `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayByPlayEntryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The posted entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayByPlayEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play/{entryId}/withdraw": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "occurrenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "entryId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Withdraw a play-by-play entry",
+        "description": "Marks the entry withdrawn with the actor, the instant and the optional trimmed reason (max 500 characters); the entry leaves the member and verified reads immediately and the row is kept for audit. A happened marker is withdrawn the same way: it stays a feed fact, fires no trigger and restores no affordance. Idempotent. `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayByPlayEntryWithdraw"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The withdrawn entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayByPlayEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/occurrences/{occurrenceId}/play-by-play": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        },
+        {
+          "name": "occurrenceId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read the occurrence service play-by-play feed as a member",
+        "description": "Member-scoped read (bearer-authenticated). Evaluates the event audience at the occurrence date for the member, and for an under-18 member's direct guardian per A-4 (only the direct `guardian` edge). Hidden, cancelled, archived or member-date occurrences answer the same 404. Each entry carries the time, the text and the inline material card only - never the officer actor - with the positive reaction counts (`like`, `heart`, `blast`; the `dislike` count is officer-only and never broadcast) and the caller's own reaction. Newest first, cursor-paged; the feed is pull-only and carries no read receipts. `Cache-Control: no-store`.",
+        "responses": {
+          "200": {
+            "description": "The member-visible service feed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPlayByPlayFeed"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sub-activities": {
+      "get": {
+        "summary": "List the programme rows across events",
+        "description": "The officer cross-event index over the canonical sub-activity row: each row carries its event and occurrence context, the derived clock state (`Upcoming | Now | Ended`) for a scheduled row (a cancelled row carries none), the flat moment fields of its 1:1 moment detail row (`kind`, `summary`, `speaker`, `series`, `momentDate` - absent on a line item, a row without a moment detail row), the read-only `autoPostToFeed` flag, and the read-only feed projection (`playByPlayEntryCount` and `latestPlayByPlayEntry`, live-derived, `null` when the row's feed is empty). `moments=true` keeps the rows with a moment detail row and `moments=false` the line items; `kind` filters the moment kind; `status` filters `scheduled | cancelled`. Cursor-paged; a malformed cursor answers `422 cursor_not_valid`. `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "occurrenceId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["scheduled", "cancelled"]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["sermon", "funeral", "child_christening", "other"]
+            }
+          },
+          {
+            "name": "moments",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The programme rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubActivityIndexList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
             "content": {
               "application/problem+json": {
                 "schema": {
