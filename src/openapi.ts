@@ -287,6 +287,7 @@ import {
   ussdMenuUnblockResultSchema,
 } from './schemas/ussd-menu.js';
 import {
+  MOMENT_KINDS,
   markOccurrenceOpenInputSchema,
   markOccurrenceOpenResultSchema,
   memberOccurrenceMediaSchema,
@@ -302,6 +303,8 @@ import {
   setScheduledOpenInputSchema,
   subActivityCancelInputSchema,
   subActivityCreateInputSchema,
+  subActivityIndexItemSchema,
+  subActivityIndexListSchema,
   subActivityListSchema,
   subActivitySchema,
   subActivityUpdateInputSchema,
@@ -309,6 +312,15 @@ import {
   voidOccurrenceOpenInputSchema,
   voidOccurrenceOpenResultSchema,
 } from './schemas/occurrence-media.js';
+import {
+  memberPlayByPlayEntrySchema,
+  memberPlayByPlayFeedSchema,
+  playByPlayEntryCreateInputSchema,
+  playByPlayEntryListSchema,
+  playByPlayEntrySchema,
+  playByPlayEntryWithdrawInputSchema,
+  playByPlayMarkerSchema,
+} from './schemas/occurrence-play-by-play.js';
 import {
   accessCodeIssueInputSchema,
   accessCodeIssueResultSchema,
@@ -1877,6 +1889,15 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         SubActivityCancel: toSchema(subActivityCancelInputSchema, 'input'),
         SubActivity: toSchema(subActivitySchema, 'output'),
         SubActivityList: toSchema(subActivityListSchema, 'output'),
+        SubActivityIndexItem: toSchema(subActivityIndexItemSchema, 'output'),
+        SubActivityIndexList: toSchema(subActivityIndexListSchema, 'output'),
+        PlayByPlayEntry: toSchema(playByPlayEntrySchema, 'output'),
+        PlayByPlayMarker: toSchema(playByPlayMarkerSchema, 'output'),
+        PlayByPlayEntryList: toSchema(playByPlayEntryListSchema, 'output'),
+        PlayByPlayEntryCreate: toSchema(playByPlayEntryCreateInputSchema, 'input'),
+        PlayByPlayEntryWithdraw: toSchema(playByPlayEntryWithdrawInputSchema, 'input'),
+        MemberPlayByPlayEntry: toSchema(memberPlayByPlayEntrySchema, 'output'),
+        MemberPlayByPlayFeed: toSchema(memberPlayByPlayFeedSchema, 'output'),
         OccurrenceMediaCreate: toSchema(occurrenceMediaCreateSchema, 'input'),
         OccurrenceMediaPatch: toSchema(occurrenceMediaPatchSchema, 'input'),
         OccurrenceMediaReplace: toSchema(occurrenceMediaReplaceSchema, 'input'),
@@ -7170,6 +7191,105 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: "Read an occurrence's service play-by-play feed",
+          description:
+            "The occurrence's own feed, newest first (`recorded_at desc, id desc`), cursor-paged. Each entry carries the plain-text body (1-280 characters), the server `recordedAt` instant, the author (`createdBy` - the reserved `system` sentinel for an auto-posted happened marker, an officer id otherwise), the marker/source link to the programme row it records (`null` on a free-text entry), the inline material card and the reaction counts; the officer read adds the `dislike` total, which the member and verified reads never carry. Entries are immutable - withdrawal hides an entry and keeps the row for audit. Read-only, and the feed hidden, on a cancelled occurrence or an archived event. The feed is pull-only: posting creates no notification, no inbox row and no trigger. `Cache-Control: no-store`.",
+          parameters: [
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: {
+            200: json('The feed entries.', 'PlayByPlayEntryList'),
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+        post: {
+          summary: 'Post an entry to an occurrence service play-by-play feed',
+          description:
+            "Publishes the entry immediately (no draft state) with the acting officer as its author, the server instant as `recordedAt` and the trimmed plain-text body (1-280 characters; no title, no markup, no embedded links). At most one inline material item may be attached; it keeps its own draft -> Post lifecycle, so it appears in the entry only once it is posted and live. Allowed from the occurrence's start instant onward on an active, non-cancelled occurrence; before it the composer is held, and a cancelled occurrence or an archived event is read-only. The entry is immutable and pull-only: no notification, no inbox row and no trigger. `Cache-Control: no-store`.",
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('PlayByPlayEntryCreate') } },
+          },
+          responses: {
+            201: json('The posted entry.', 'PlayByPlayEntry'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play/{entryId}/withdraw': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('entryId')],
+        post: {
+          summary: 'Withdraw a play-by-play entry',
+          description:
+            'Marks the entry withdrawn with the actor, the instant and the optional trimmed reason (max 500 characters); the entry leaves the member and verified reads immediately and the row is kept for audit. A happened marker is withdrawn the same way: it stays a feed fact, fires no trigger and restores no affordance. Idempotent. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: { 'application/json': { schema: ref('PlayByPlayEntryWithdraw') } },
+          },
+          responses: {
+            200: json('The withdrawn entry.', 'PlayByPlayEntry'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/occurrences/{occurrenceId}/play-by-play': {
+        parameters: [memberNoParam, idParam('occurrenceId')],
+        get: {
+          summary: 'Read the occurrence service play-by-play feed as a member',
+          description:
+            "Member-scoped read (bearer-authenticated). Evaluates the event audience at the occurrence date for the member, and for an under-18 member's direct guardian per A-4 (only the direct `guardian` edge). Hidden, cancelled, archived or member-date occurrences answer the same 404. Each entry carries the time, the text and the inline material card only - never the officer actor - with the positive reaction counts (`like`, `heart`, `blast`; the `dislike` count is officer-only and never broadcast) and the caller's own reaction. Newest first, cursor-paged; the feed is pull-only and carries no read receipts. `Cache-Control: no-store`.",
+          responses: {
+            200: json('The member-visible service feed.', 'MemberPlayByPlayFeed'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/sub-activities': {
+        get: {
+          summary: 'List the programme rows across events',
+          description:
+            "The officer cross-event index over the canonical sub-activity row: each row carries its event and occurrence context, the derived clock state (`Upcoming | Now | Ended`) for a scheduled row (a cancelled row carries none), the flat moment fields of its 1:1 moment detail row (`kind`, `summary`, `speaker`, `series`, `momentDate` - absent on a line item, a row without a moment detail row), the read-only `autoPostToFeed` flag, and the read-only feed projection (`playByPlayEntryCount` and `latestPlayByPlayEntry`, live-derived, `null` when the row's feed is empty). `moments=true` keeps the rows with a moment detail row and `moments=false` the line items; `kind` filters the moment kind; `status` filters `scheduled | cancelled`. Cursor-paged; a malformed cursor answers `422 cursor_not_valid`. `Cache-Control: no-store`.",
+          parameters: [
+            { name: 'eventId', in: 'query', schema: { type: 'string' } },
+            { name: 'occurrenceId', in: 'query', schema: { type: 'string' } },
+            { name: 'from', in: 'query', schema: { type: 'string', format: 'date' } },
+            { name: 'to', in: 'query', schema: { type: 'string', format: 'date' } },
+            {
+              name: 'status',
+              in: 'query',
+              schema: { type: 'string', enum: ['scheduled', 'cancelled'] },
+            },
+            { name: 'kind', in: 'query', schema: { type: 'string', enum: [...MOMENT_KINDS] } },
+            { name: 'moments', in: 'query', schema: { type: 'string', enum: ['true', 'false'] } },
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: {
+            200: json('The programme rows.', 'SubActivityIndexList'),
+            401: unauthorized,
             422: validation,
           },
         },

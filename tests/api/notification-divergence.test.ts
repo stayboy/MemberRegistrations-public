@@ -45,8 +45,23 @@ import type { Db } from '../../src/db/sql.js';
  * self-contained). Section C was emptied on 2026-12-07 by round
  * `notifications-r3b` when the last eleven phantoms gained handlers, so the
  * baseline holds zero entries.
+ *
+ * The moments contract round (`moments-contract-b0`, 2026-12-30) re-opens the
+ * window for the programme contract it freezes: the occurrence service
+ * play-by-play feed, the happened markers and the officer programme index are
+ * advertised before their handlers land, exactly as the template library's
+ * phantom window was (PR1 advertised, PR2 served). The rows close when the
+ * backend round (`moments-backend-b1`) lands the handlers; the guard fails in
+ * the other direction too, so a row that is still listed while the app serves
+ * it fails the same way.
  */
-const PHANTOM_BASELINE: readonly string[] = Object.freeze([]);
+const PHANTOM_BASELINE: readonly string[] = Object.freeze([
+  'GET /v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play',
+  'POST /v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play',
+  'POST /v1/events/{eventId}/occurrences/{occurrenceId}/play-by-play/{entryId}/withdraw',
+  'GET /v1/members/{memberNo}/occurrences/{occurrenceId}/play-by-play',
+  'GET /v1/sub-activities',
+]);
 
 const VERBS = ['get', 'post', 'put', 'patch', 'delete'] as const;
 
