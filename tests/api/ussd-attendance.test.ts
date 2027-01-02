@@ -405,7 +405,13 @@ describe('USSD attendance, codes and clocking', () => {
 
     const year = await frame(sessionId, phone, '3', 7, ip);
     expect(year.body.state).toBe('attendance.status');
-    expect(year.body.text).toContain('Present 2');
+    // UA-MAIN is seeded on today and yesterday; the Year window starts on
+    // January 1, so the expected present count follows from the seeded dates.
+    const yearStart = `${today.slice(0, 4)}-01-01`;
+    const presentInYear = [today, yesterday].filter(
+      (date) => date >= yearStart && date <= today,
+    ).length;
+    expect(year.body.text).toContain(`Present ${presentInYear}`);
 
     const home = await frame(sessionId, phone, '9', 8, ip);
     expect(home.body.state).toBe('attendance');

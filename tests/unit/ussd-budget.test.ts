@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isGsm7 } from '../../src/domain/gsm7.js';
 import type { UssdRepository, UssdSessionRow } from '../../src/repos/ussd.js';
 import type { UssdAdapter, UssdAdapterRequest } from '../../src/ussd/adapters.js';
@@ -28,6 +28,19 @@ import {
  */
 
 const services = {} as UssdServices;
+
+// One pinned test clock for the pure suite: the shared 2026 fixtures are in
+// the current UTC year, so the 182 and 120 layouts stay the pinned-2026 ones.
+const PINNED_NOW = '2026-12-10T12:00:00.000Z';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(PINNED_NOW));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function acceptedKeys(text: string, options: ReadonlyArray<{ key: string }>): string[] {
   const lines = text.split('\n');
@@ -77,6 +90,20 @@ describe('USSD screen budget (182 and 120)', () => {
     expect(wide.text).toContain('2 Muted notifications');
     expect(wide.text).toContain('Ministries Welfare, Music');
     expect(narrow.text.length).toBeLessThanOrEqual(120);
+  });
+
+  it('fits the inbox at 120 when its rendered dates cross into a prior year', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const rendered = render(
+      'notifications',
+      contextFor('notifications'),
+      sessionFor(120),
+      services,
+    );
+    expect(rendered.text.length).toBeLessThanOrEqual(120);
+    expect(rendered.text).toContain('9 Nov 2026');
+    expect(acceptedKeys(rendered.text, rendered.options)).toEqual([]);
+    expect(isGsm7(rendered.text)).toBe(true);
   });
 });
 

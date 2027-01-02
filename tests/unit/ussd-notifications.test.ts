@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isGsm7 } from '../../src/domain/gsm7.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../src/errors/domain-errors.js';
+import { truncateMessage } from '../../src/ussd/adapters.js';
 import { compactDate } from '../../src/ussd/format.js';
 import {
   advance,
@@ -23,6 +24,26 @@ import {
  */
 
 const services = {} as UssdServices;
+
+// One pinned test clock for the pure suite: the shared 2026 fixtures stay in
+// the current UTC year here, and the turn-of-year cases move the same clock.
+const PINNED_NOW = '2026-12-10T12:00:00.000Z';
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(PINNED_NOW));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function missingActions(text: string, options: ReadonlyArray<{ key: string }>): string[] {
+  const lines = text.split('\n');
+  return options
+    .map((option) => option.key)
+    .filter((key) => !lines.some((line) => line === key || line.startsWith(`${key} `)));
+}
 
 /** One page's full text as the body screen renders it. */
 function pageText(
@@ -191,6 +212,310 @@ describe('the inbox row', () => {
     const rendered = render('notifications', context, sessionFor(182), services);
 
     expect(rendered.text).toContain(`1 ${wide} - 9 Nov`);
+  });
+});
+
+/**
+ * The turn-of-year inbox rule at 120: while every rendered row's compact date
+ * is in the current UTC year the 16-character width holds; as soon as any row
+ * carries a year suffix, every row's name width comes from the frame remainder
+ * and the remainder is shared floor-then-leftover across the rows.
+ */
+describe('the inbox row at the turn of the year', () => {
+  const messages = notificationMessages();
+
+  function inboxContext(overrides: Partial<UssdContext> = {}): UssdContext {
+    return {
+      ...contextFor('notifications'),
+      notifications: [
+        { ...messages[0]!, eventName: 'Convention Opening Night' },
+        { ...messages[1]!, eventName: 'Convention Closing Night' },
+      ],
+      pendingCount: 2,
+      notificationCursor: undefined,
+      ...overrides,
+    };
+  }
+
+  it('fits a prior-year inbox at 120 with both rows and every accepted action named', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const rendered = render('notifications', inboxContext(), sessionFor(120), services);
+    const lines = rendered.text.split('\n');
+
+    expect(rendered.text.length).toBeLessThanOrEqual(120);
+    expect(isGsm7(rendered.text)).toBe(true);
+    expect(lines).toEqual([
+      'Notifications - 2 new',
+      '1 Convention Op... - 9 Nov 2026',
+      '2 Convention C... - 9 Nov 2026',
+      '7 Upcoming',
+      '8 Profile',
+      '9 Back',
+      '00 Main',
+    ]);
+    expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+  });
+
+  it('fits an 11-character prior-year date (31 Dec 2026) at 120', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const context = inboxContext({
+      notifications: [
+        {
+          ...messages[0]!,
+          eventName: 'Convention Opening Night',
+          sentAt: '2026-12-31T09:00:00.000Z',
+        },
+        {
+          ...messages[1]!,
+          eventName: 'Convention Closing Night',
+          sentAt: '2026-12-31T17:00:00.000Z',
+        },
+      ],
+    });
+
+    const rendered = render('notifications', context, sessionFor(120), services);
+    const lines = rendered.text.split('\n');
+
+    expect(rendered.text.length).toBeLessThanOrEqual(120);
+    expect(isGsm7(rendered.text)).toBe(true);
+    expect(lines).toEqual([
+      'Notifications - 2 new',
+      '1 Convention O... - 31 Dec 2026',
+      '2 Convention ... - 31 Dec 2026',
+      '7 Upcoming',
+      '8 Profile',
+      '9 Back',
+      '00 Main',
+    ]);
+    expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+  });
+
+  it('fits a notice line and a multi-digit pending count at 120', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const context = inboxContext({
+      notice: 'notifications.gone',
+      pendingCount: 123,
+      notifications: [
+        {
+          ...messages[0]!,
+          eventName: 'Convention Opening Night',
+          sentAt: '2026-12-31T09:00:00.000Z',
+        },
+        {
+          ...messages[1]!,
+          eventName: 'Convention Closing Night',
+          sentAt: '2026-12-31T17:00:00.000Z',
+        },
+      ],
+    });
+
+    const rendered = render('notifications', context, sessionFor(120), services);
+    const lines = rendered.text.split('\n');
+
+    expect(rendered.text.length).toBeLessThanOrEqual(120);
+    expect(isGsm7(rendered.text)).toBe(true);
+    expect(lines).toEqual([
+      'Gone',
+      'Notifications - 123 new',
+      '1 Conventi... - 31 Dec 2026',
+      '2 Conventi... - 31 Dec 2026',
+      '7 Upcoming',
+      '8 Profile',
+      '9 Back',
+      '00 Main',
+    ]);
+    expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+  });
+
+  it('narrows every row when any rendered row carries a year suffix', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const context = inboxContext({
+      notifications: [
+        {
+          ...messages[0]!,
+          eventName: 'Convention Opening Night',
+          sentAt: '2027-01-01T09:00:00.000Z',
+        },
+        {
+          ...messages[1]!,
+          eventName: 'Convention Closing Night',
+          sentAt: '2026-12-31T17:00:00.000Z',
+        },
+      ],
+    });
+
+    const rendered = render('notifications', context, sessionFor(120), services);
+
+    expect(rendered.text.length).toBeLessThanOrEqual(120);
+    expect(isGsm7(rendered.text)).toBe(true);
+    expect(rendered.text).toContain('1 Convention Op... - 1 Jan');
+    expect(rendered.text).toContain('2 Convention Cl... - 31 Dec 2026');
+    expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+  });
+
+  for (const iso of [
+    '2026-12-31T12:00:00.000Z',
+    '2027-01-01T00:00:00.000Z',
+    '2027-01-02T12:00:00.000Z',
+    '2028-02-29T12:00:00.000Z',
+  ]) {
+    it(`keeps the 120 frame valid at the pinned boundary clock ${iso}`, () => {
+      vi.setSystemTime(new Date(iso));
+      const now = new Date(iso);
+      const year = now.getUTCFullYear();
+      const currentDate = now.toISOString().slice(0, 10);
+      const priorDate = `${year - 1}-12-31`;
+
+      // The compactDate contract itself is unchanged.
+      expect(compactDate(`${currentDate}T09:00:00.000Z`, now)).not.toMatch(/\s\d{4}$/);
+      expect(compactDate(`${priorDate}T17:00:00.000Z`, now)).toMatch(new RegExp(`\\s${year - 1}$`));
+
+      const context = inboxContext({
+        notifications: [
+          {
+            ...messages[0]!,
+            eventName: 'Convention Opening Night',
+            sentAt: `${currentDate}T09:00:00.000Z`,
+          },
+          {
+            ...messages[1]!,
+            eventName: 'Convention Closing Night',
+            sentAt: `${priorDate}T17:00:00.000Z`,
+          },
+        ],
+      });
+      const rendered = render('notifications', context, sessionFor(120), services);
+      const lines = rendered.text.split('\n');
+
+      expect(rendered.text.length).toBeLessThanOrEqual(120);
+      expect(isGsm7(rendered.text)).toBe(true);
+      expect(lines[1]).toMatch(/^1 \S.* - /);
+      expect(lines[2]).toMatch(/^2 \S.* - /);
+      expect(lines[1]).toContain(compactDate(`${currentDate}T09:00:00.000Z`, now));
+      expect(lines[2]).toContain(compactDate(`${priorDate}T17:00:00.000Z`, now));
+      expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+    });
+  }
+
+  /**
+   * Tight frames with a prior-year 11-character date: the remainder is pushed
+   * down by the pending-count digits, a notice line and the `0 More` footer
+   * until the shared widths fall below 3 (and, past 0, the protected lines
+   * alone exceed the budget). Markers match `truncateMessage`'s cap-fitting dot
+   * rule: `..` at 2, `.` at 1 and empty at 0.
+   */
+  const tightCases: Array<{
+    label: string;
+    pendingCount: number;
+    notice: UssdContext['notice'];
+    widths: [number, number];
+  }> = [
+    {
+      label: 'remainder 5 (widths 3 and 2)',
+      pendingCount: 1_000_000_000_000,
+      notice: 'notifications.gone',
+      widths: [3, 2],
+    },
+    {
+      label: 'remainder 4 (widths 2 and 2)',
+      pendingCount: 10_000_000_000_000,
+      notice: 'notifications.gone',
+      widths: [2, 2],
+    },
+    {
+      label: 'remainder 2 (widths 1 and 1)',
+      pendingCount: 1_000_000_000_000_000,
+      notice: 'notifications.gone',
+      widths: [1, 1],
+    },
+    {
+      label: 'remainder 1 (widths 1 and 0)',
+      pendingCount: 1_000_000_000_000_000,
+      notice: 'notifications.not_live',
+      widths: [1, 0],
+    },
+    {
+      label: 'remainder 0 (widths 0 and 0)',
+      pendingCount: 1_000_000_000_000,
+      notice: 'error.session_not_today',
+      widths: [0, 0],
+    },
+  ];
+
+  for (const { label, pendingCount, notice, widths } of tightCases) {
+    it(`uses the cap-fitting marker at ${label}`, () => {
+      vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+      const context = inboxContext({
+        notice,
+        pendingCount,
+        notificationCursor: 'cursor-page-2',
+        notifications: [
+          {
+            ...messages[0]!,
+            eventName: 'Convention Opening Night',
+            sentAt: '2026-12-31T09:00:00.000Z',
+          },
+          {
+            ...messages[1]!,
+            eventName: 'Convention Closing Night',
+            sentAt: '2026-12-31T17:00:00.000Z',
+          },
+        ],
+      });
+
+      const rendered = render('notifications', context, sessionFor(120), services);
+      const lines = rendered.text.split('\n');
+      const firstMark = truncateMessage('x'.repeat(24), widths[0]);
+      const secondMark = truncateMessage('x'.repeat(24), widths[1]);
+
+      expect(rendered.text.length).toBeLessThanOrEqual(120);
+      expect(isGsm7(rendered.text)).toBe(true);
+      expect(lines).toContain(`1 ${firstMark} - 31 Dec 2026`);
+      expect(lines).toContain(`2 ${secondMark} - 31 Dec 2026`);
+      expect(rendered.options.filter((option) => option.key === '1' || option.key === '2')).toEqual(
+        [
+          { key: '1', label: firstMark },
+          { key: '2', label: secondMark },
+        ],
+      );
+      expect(missingActions(rendered.text, rendered.options)).toEqual([]);
+    });
+  }
+
+  it('leaves the frame over 120 unchanged when the remainder is negative', () => {
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    const context = inboxContext({
+      notice: 'error.session_not_today',
+      pendingCount: 1_000_000_000_000_000,
+      notificationCursor: 'cursor-page-2',
+      notifications: [
+        {
+          ...messages[0]!,
+          eventName: 'Convention Opening Night',
+          sentAt: '2026-12-31T09:00:00.000Z',
+        },
+        {
+          ...messages[1]!,
+          eventName: 'Convention Closing Night',
+          sentAt: '2026-12-31T17:00:00.000Z',
+        },
+      ],
+    });
+
+    const rendered = render('notifications', context, sessionFor(120), services);
+    const lines = rendered.text.split('\n');
+
+    // The protected lines alone overflow: the frame is handed back whole, the
+    // design-defect signal, with every accepted key still named.
+    expect(rendered.text.length).toBeGreaterThan(120);
+    expect(isGsm7(rendered.text)).toBe(true);
+    expect(lines).toHaveLength(9);
+    expect(lines).toContain('Not today');
+    expect(lines).toContain('1  - 31 Dec 2026');
+    expect(lines).toContain('2  - 31 Dec 2026');
+    expect(lines).toContain('0 More');
+    expect(lines).toContain('00 Main');
+    expect(missingActions(rendered.text, rendered.options)).toEqual([]);
   });
 });
 
