@@ -2008,34 +2008,72 @@ function muteNarrowingLabel(kinds: readonly string[] | null | undefined): string
 }
 
 /** The instant the drawer dates a message by: its due instant, else its creation. */
-function messageDate(message: NotificationInboxMessage): string {
-  return compactDate(message.sentAt ?? message.createdAt);
+function messageDate(message: NotificationInboxMessage, now?: Date): string {
+  return compactDate(message.sentAt ?? message.createdAt, now);
 }
 
 function messageTitle(message: NotificationInboxMessage): string {
   return truncate('event', message.eventName ?? message.title);
 }
 
+/** Whether a compact date carries a year suffix (outside the render clock's UTC year). */
+function hasYearSuffix(compact: string): boolean {
+  return /\s\d{4}$/.test(compact);
+}
+
 /**
- * The inbox row's event-name width is the frame's, not a constant (Q3): 24 at
- * the 182 reference, where three rows fit, and 18 at Nalo's 120, where two rows
- * plus the footer otherwise overflow. It reads the same per-message cap the
- * machine lays every screen out to, so a frame that declares 150 narrows too.
+ * Split a frame remainder across the rendered inbox rows: each row gets
+ * `floor(remainder / rows)`, capped at the 16-character narrow width, and any
+ * leftover goes one character each to the earliest rows. Leftover the cap
+ * cannot use stays unused. A non-positive remainder leaves every width at 0.
  */
-function messageRowWidth(session: UssdSessionInfo): number {
-  // The fixed `7 Upcoming` action spends about two characters per row at 120.
-  return screenBudget(session) >= 182 ? 24 : 16;
+function shareRemainder(remainder: number, rows: number): number[] {
+  if (rows <= 0) return [];
+  const each = Math.min(16, Math.max(0, Math.floor(remainder / rows)));
+  let leftover = remainder - each * rows;
+  return Array.from({ length: rows }, () => {
+    let width = each;
+    if (leftover > 0 && width < 16) {
+      width += 1;
+      leftover -= 1;
+    }
+    return width;
+  });
+}
+
+/**
+ * The inbox row's event-name width (Q3). At the 182 reference it is 24, where
+ * three rows fit. At a narrow budget such as Nalo's 120 it stays 16 while
+ * every rendered row's compact date is inside the current UTC year; as soon as
+ * any rendered row carries a year suffix, every row's width is computed from
+ * the frame remainder: the budget minus the head lines, each row's key prefix
+ * and separator and full compact date, the rendered footer lines and every
+ * newline. The remainder is shared deterministically across the rows.
+ */
+function messageRowWidths(
+  rows: number,
+  session: UssdSessionInfo,
+  head: readonly string[],
+  dates: readonly string[],
+  footer: readonly string[],
+): number[] {
+  if (screenBudget(session) >= 182) return dates.map(() => 24);
+  if (!dates.some(hasYearSuffix)) return dates.map(() => 16);
+  const rowFixed = dates.map((date, index) => `${index + 1} ${SEPARATOR}${date}`);
+  const fixed = [...head, ...rowFixed, ...footer].join('\n').length;
+  return shareRemainder(screenBudget(session) - fixed, rows);
 }
 
 /** `truncate` with a caller-chosen width, for the one dynamic width that is not fixed. */
 function truncateTo(value: string, width: number): string {
   const text = toGsm7(value);
   if (text.length <= width) return text;
-  return `${text.slice(0, Math.max(0, width - 3))}...`;
+  if (width < 3) return '.'.repeat(Math.max(0, width));
+  return `${text.slice(0, width - 3)}...`;
 }
 
-function messageRowName(message: NotificationInboxMessage, session: UssdSessionInfo): string {
-  return truncateTo(message.eventName ?? message.title, messageRowWidth(session));
+function messageRowName(message: NotificationInboxMessage, width: number): string {
+  return truncateTo(message.eventName ?? message.title, width);
 }
 
 /**
@@ -2100,28 +2138,36 @@ function renderedNotifications(context: UssdContext, session: UssdSessionInfo): 
   const head = [...noticeLines(context), heading];
   const actions: string[] = [];
   const options: UssdOption[] = [];
+  const footer: string[] = [];
+  const footerOptions: UssdOption[] = [];
+  if (context.notificationCursor) {
+    footer.push(`0 ${t('nav.more')}`);
+    footerOptions.push({ key: '0', label: t('nav.more') });
+  }
+  if (screenIsOpen(session, 'notifications.upcoming')) {
+    footer.push(`7 ${t('notifications.upcoming')}`);
+    footerOptions.push({ key: '7', label: t('notifications.upcoming') });
+  }
+  if (screenIsOpen(session, 'profile.profile')) {
+    footer.push(`8 ${t('menu.profile')}`);
+    footerOptions.push({ key: '8', label: t('menu.profile') });
+  }
+  const nav = navLines('notifications', context, false, true);
   if (all.length === 0) {
     head.push(t('notifications.empty'));
   } else {
+    const now = new Date();
+    const dates = all.map((message) => messageDate(message, now));
+    const widths = messageRowWidths(all.length, session, head, dates, [...footer, ...nav.lines]);
     all.forEach((message, index) => {
       const key = String(index + 1);
-      const name = messageRowName(message, session);
-      actions.push(`${key} ${name}${SEPARATOR}${messageDate(message)}`);
+      const name = messageRowName(message, widths[index]!);
+      actions.push(`${key} ${name}${SEPARATOR}${dates[index]!}`);
       options.push({ key, label: name });
     });
   }
-  if (context.notificationCursor) {
-    actions.push(`0 ${t('nav.more')}`);
-    options.push({ key: '0', label: t('nav.more') });
-  }
-  if (screenIsOpen(session, 'notifications.upcoming')) {
-    actions.push(`7 ${t('notifications.upcoming')}`);
-    options.push({ key: '7', label: t('notifications.upcoming') });
-  }
-  if (screenIsOpen(session, 'profile.profile')) {
-    actions.push(`8 ${t('menu.profile')}`);
-    options.push({ key: '8', label: t('menu.profile') });
-  }
+  actions.push(...footer);
+  options.push(...footerOptions);
   return fittedScreen('notifications', context, session, { head, actions, data: [], options });
 }
 
